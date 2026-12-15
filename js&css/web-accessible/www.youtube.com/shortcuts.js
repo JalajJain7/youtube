@@ -171,6 +171,10 @@ ImprovedTube.shortcutsListeners = {
 };
 /*--- jump To Key Scene ----*/
 ImprovedTube.shortcutJumpToKeyScene = ImprovedTube.jumpToKeyScene;
+/*--- skip the sponsor or intro segment playing now (SponsorBlock, Smart Speed) ----*/
+ImprovedTube.shortcutSkipSegment = function () {
+	ImprovedTube.smartSpeed?.skipCurrentSegment?.();
+};
 /*------------------------------------------------------------------------------
 Ambient lighting
 ------------------------------------------------------------------------------*/

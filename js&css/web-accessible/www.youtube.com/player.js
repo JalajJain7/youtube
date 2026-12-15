@@ -3661,6 +3661,14 @@ SMART SPEED ENGINE
        Queries the SponsorBlock API using k-anonymity (hash-prefix) lookup,
        caching results per video with a result-dependent TTL.
     ==========================================================================*/
+    const SKIP_INTRO_CATEGORIES = ['intro', 'selfpromo', 'preview'];
+
+    /** The SponsorBlock segment of one of `categories` that is playing at `time`, if any. */
+    function findSkippableSegment(segments, time, categories) {
+        return (segments || []).find(s => categories.includes(s.category)
+            && time >= Math.max(0, s.segment[0] - 0.5) && time < s.segment[1] - 0.5);
+    }
+
     const SponsorBlockClient = {
         _cache: new LRUCache(20),
         _inflight: new Map(),
@@ -4651,6 +4659,20 @@ SMART SPEED ENGINE
         },
 
         /*---------------------------- user actions (called by UI) ----------------------------*/
+        /** Skip the sponsor or intro segment playing now (keyboard shortcut). Returns true if it skipped. */
+        skipCurrentSegment() {
+            const video = this._getVideo();
+            const segs = this.session?.sponsorSegments;
+            if (!video || !segs?.length) return false;
+            const sponsor = findSkippableSegment(segs, video.currentTime, ['sponsor']);
+            const seg = sponsor || findSkippableSegment(segs, video.currentTime, SKIP_INTRO_CATEGORIES);
+            if (!seg) return false;
+            video.currentTime = seg.segment[1];
+            UI.toast(sponsor ? '⏩ Skipped Sponsor' : '⏭️ Skipped Intro');
+            UI.setSkipButtons(this, this.session);
+            return true;
+        },
+
         toggleSessionPause() {
             if (!this.session) return;
             this.session.paused = !this.session.paused;
@@ -4967,8 +4989,7 @@ SMART SPEED ENGINE
 
             const introBtn = document.getElementById('it-smart-skip-intro-btn');
             if (introBtn) {
-                const seg = segs.find(s => ['intro', 'selfpromo', 'preview'].includes(s.category)
-                    && currentTime >= Math.max(0, s.segment[0] - 0.5) && currentTime < s.segment[1] - 0.5);
+                const seg = findSkippableSegment(segs, currentTime, SKIP_INTRO_CATEGORIES);
                 if (seg && ImprovedTube.storage.smart_speed_skip_intro_button !== false) {
                     introBtn.style.display = 'inline-flex';
                     introBtn.onclick = () => { video.currentTime = seg.segment[1]; this.toast('⏭️ Skipped Intro'); this.setSkipButtons(engine, session); };
@@ -4977,8 +4998,7 @@ SMART SPEED ENGINE
 
             const sponsorBtn = document.getElementById('it-smart-skip-sponsor-btn');
             if (sponsorBtn) {
-                const seg = segs.find(s => s.category === 'sponsor'
-                    && currentTime >= Math.max(0, s.segment[0] - 0.5) && currentTime < s.segment[1] - 0.5);
+                const seg = findSkippableSegment(segs, currentTime, ['sponsor']);
                 if (seg && ImprovedTube.storage.smart_speed_skip_sponsor_button !== false) {
                     sponsorBtn.style.display = 'inline-flex';
                     sponsorBtn.onclick = () => { video.currentTime = seg.segment[1]; this.toast('⏩ Skip Sponsor'); this.setSkipButtons(engine, session); };

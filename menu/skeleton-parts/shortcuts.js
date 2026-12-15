@@ -257,6 +257,10 @@ extension.skeleton.main.layers.section.shortcuts = {
 					component: 'shortcut',
 					text: 'keyScene'
 				},
+				shortcut_skip_segment: {
+					component: 'shortcut',
+					text: 'skipSponsorOrIntro'
+				},
 				shortcut_seek_next_chapter: {
 					component: 'shortcut',
 					text: 'seekNextChapter'

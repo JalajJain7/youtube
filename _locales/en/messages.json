@@ -1458,6 +1458,9 @@
   "smartSpeed": {
     "message": "Speed up lesser-watched sections"
   },
+  "skipSponsorOrIntro": {
+    "message": "Skip sponsor or intro"
+  },
   "softwareInformation": {
     "message": "Software information"
   },
